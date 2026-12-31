@@ -1,0 +1,42 @@
+name: Build and Publish Snap
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Snap package
+        id: snapcraft
+        uses: snapcore/action-build@v1
+
+      - name: Upload Snap artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: luneta-comics-snap
+          path: ${{ steps.snapcraft.outputs.snap }}
+
+      - name: Check Snap Store credentials
+        id: creds
+        env:
+          STORE_LOGIN: ${{ secrets.STORE_LOGIN }}
+        run: |
+          if [ -n "$STORE_LOGIN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to Snap Store
+        if: steps.creds.outputs.ready == 'true'
+        uses: snapcore/action-publish@v1
+        with:
+          store_login: ${{ secrets.STORE_LOGIN }}
+          snap: ${{ steps.snapcraft.outputs.snap }}
+          release: edge
