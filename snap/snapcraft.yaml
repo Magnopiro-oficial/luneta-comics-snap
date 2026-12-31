@@ -1,0 +1,43 @@
+name: luneta-comics
+title: Luneta Comics
+base: core24
+version: "0.1.0"
+icon: snap/gui/icon.png
+summary: Leia quadrinhos digitais, webtoons e mangás
+description: |
+  A Luneta é o aplicativo de leitura de quadrinhos digitais, webtoons e mangás
+  de criadores independentes, com catálogo por gênero, biblioteca sincronizada,
+  leitura confortável no computador e perfil Kids.
+grade: stable
+confinement: strict
+license: Proprietary
+website: https://luneta.online
+issues: https://app.luneta.online/ajuda
+contact: https://app.luneta.online/ajuda
+
+platforms:
+  amd64:
+
+apps:
+  luneta-comics:
+    command: usr/bin/luneta-desktop
+    extensions: [gnome]
+    plugs:
+      - network
+      - network-bind
+      - audio-playback
+      - password-manager-service
+
+parts:
+  luneta:
+    plugin: dump
+    source: https://luneta.online/downloads/luneta-0.1.0-linux-amd64.deb
+    source-type: deb
+    source-checksum: sha256/d1b2d30887c812076f415fe8c53aba5b452d577e92ecfb3eade74c324b23ae9f
+    override-prime: |
+      craftctl default
+      rm -f "$CRAFT_PRIME/usr/share/applications/Luneta.desktop"
+    stage-packages:
+      - libwebkit2gtk-4.1-0
+      - libayatana-appindicator3-1
+      - librsvg2-2
